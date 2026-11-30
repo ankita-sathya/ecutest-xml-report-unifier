@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ecutest-xml-report-unifier</title>
+    <style>
+        body {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+        }
+        textarea, pre {
+            background-color: #282828;
+            border: 1px solid #555;
+            color: #d4d4d4;
+            padding: 10px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #555;
+            border: none;
+            color: #d4d4d4;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            margin: 4px 2px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>ecutest-xml-report-unifier</h1>
+    <p>Normalizes heterogeneous XML/JSON test-bench logs into unified cross-product coverage matrices.</p>
+    <textarea id="input" rows="10" cols="50">
+[
+    {'xml': '<test>XML1</test>'},
+    {'json': '{"test": "JSON1"}'}
+]
+    </textarea>
+    <button id="run">Run</button>
+    <pre id="output"></pre>
+
+    <script>
+        document.getElementById('run').addEventListener('click', function() {
+            const input = document.getElementById('input').value;
+            const logs = JSON.parse(input);
+            const output = document.getElementById('output');
+            output.textContent = JSON.stringify(normalizeLogs(logs), null, 2);
+        });
+
+        function normalizeLogs(logs) {
+            const unified = {};
+            for (const log of logs) {
+                if ('xml' in log) {
+                    unified.update(parseXml(log['xml']));
+                } else if ('json' in log) {
+                    unified.update(parseJson(log['json']));
+                }
+            }
+            return unified;
+        }
+
+        function parseXml(xml) {
+            return {'xml_data': xml};
+        }
+
+        function parseJson(jsonStr) {
+            return {'json_data': JSON.parse(jsonStr)};
+        }
+
+        document.getElementById('run').click();
+    </script>
+</body>
+</html>
